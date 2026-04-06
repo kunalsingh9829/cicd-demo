@@ -1,0 +1,57 @@
+name: CI/CD Pipeline - Dev to Test to Prod
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+
+  dev-stage:
+    name: "Stage 1: Dev"
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Dev stage shell commands
+        run: |
+          echo "=== DEV STAGE ==="
+          echo "Building the project..."
+          echo "Validating HTML file exists..."
+          ls -la index.html
+          echo "Dev stage complete!"
+
+  test-stage:
+    name: "Stage 2: Test"
+    runs-on: ubuntu-latest
+    needs: dev-stage
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Test stage shell commands
+        run: |
+          echo "=== TEST STAGE ==="
+          echo "Running tests..."
+          if [ -f index.html ]; then
+            echo "✅ index.html found - test passed!"
+          else
+            echo "❌ index.html not found - test failed!"
+            exit 1
+          fi
+          echo "Test stage complete!"
+
+  prod-stage:
+    name: "Stage 3: Prod (Deploy)"
+    runs-on: ubuntu-latest
+    needs: test-stage
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Deploy to GitHub Pages
+        uses: peaceiris/actions-gh-pages@v3
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./
